@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Midnight at the Velvet Masquerade: answer checker</title>
+<style>
+  :root {
+    --bg: #1c1216; --panel: #2a1b21; --line: #4a2f38; --ink: #f6ede6; --muted: #c2afa9;
+    --accent: #d8586f; --gold: #d2ae74; --good: #9fd3a5; --bad: #f19a8c;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+    font: 17px/1.5 Georgia, "Iowan Old Style", "Palatino Linotype", serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 22px 16px 60px; }
+  header { text-align: center; margin-bottom: 18px; }
+  .eyebrow { font: 600 12px/1 system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--gold); }
+  h1 { font-weight: normal; font-size: 28px; margin: 8px 0 2px; }
+  h2 { font-weight: normal; font-size: 24px; margin: 4px 0 6px; }
+  .sub { color: var(--muted); font-style: italic; margin: 0; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px; margin: 14px 0; }
+  .sheets { color: var(--muted); font: 14px/1.4 system-ui, sans-serif; }
+  label { display: block; margin: 12px 0 6px; }
+  input { width: 100%; font: 20px/1.2 system-ui, sans-serif; letter-spacing: .06em; padding: 12px 14px;
+    border-radius: 10px; border: 1px solid var(--line); background: #140d10; color: var(--ink); text-transform: uppercase; }
+  button { font: 600 15px/1 system-ui, sans-serif; border-radius: 999px; padding: 12px 18px; border: 1px solid var(--gold);
+    background: transparent; color: var(--gold); cursor: pointer; }
+  button.primary { background: var(--gold); color: #1c1216; width: 100%; margin-top: 12px; }
+  button.link { border: 0; padding: 8px 0; text-decoration: underline; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 10px; }
+  .msg { margin-top: 12px; min-height: 1.5em; font: 15px/1.4 system-ui, sans-serif; }
+  .msg.bad { color: var(--bad); } .msg.good { color: var(--good); }
+  .hint { border-left: 2px solid var(--gold); padding: 4px 0 4px 12px; margin: 10px 0; }
+  .reveal p { margin: 0 0 12px; }
+  .cover { border: 1px dashed var(--accent); border-radius: 12px; padding: 12px 14px; color: #ffd9df; }
+  .token { font-size: 22px; color: var(--gold); }
+  .next { font-weight: bold; }
+  ol.list { list-style: none; padding: 0; margin: 0; }
+  ol.list li a { display: flex; justify-content: space-between; padding: 14px 4px; border-bottom: 1px solid var(--line);
+    color: var(--ink); text-decoration: none; }
+  ol.list li a span:last-child { color: var(--gold); font: 14px system-ui, sans-serif; }
+  .tokens { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 8px; font-size: 20px; }
+  .tokens span { border: 1px solid var(--line); border-radius: 8px; padding: 4px 9px; min-width: 52px; text-align: center; }
+  footer { text-align: center; color: var(--muted); font: 12px system-ui, sans-serif; margin-top: 30px; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .shake { animation: shake .25s 2; }
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const GAME = {"slug": "velvet-masquerade", "title": "Midnight at the Velvet Masquerade", "subtitle": "A printable escape room for two", "iterations": 150000, "puzzles": [{"n": 1, "title": "The Invitation", "sheets": ["A"], "question": "What's the password?", "hints": ["Read the invitation for what the doorman will ask you for.", "Look at the very first letter of every line.", "The first letters spell a colour. It starts with C."], "explain": "The first letters of the seven lines spell CRIMSON, the colour of the evening.", "spoiler": "Q1JJTVNPTg==", "decoys": {"6447aa16f65c0606ff69ac8faa5e78367e70096d4c0e07b1c192418579be11c9": "Close, but the doorman wants something more particular than that."}, "sealed": {"salt": "pUK3Y5nqdaVkvkJA0rSOVQ==", "iv": "Jf/jgMO/2HD072DD", "ct": "FhGvV3lE6wjVaJNgMMdT15ZlJITXjr0mopX8NCcZGb4Er/zE/SUQem26V0cwLB2W3OdOvWEmSru+qmmOS3nc/bOXNpTdseeG5af4ld2GtdMpRcipiXdYXiLfDIBjUXTClqo84CJZqBI3GaWtD5AMARE5JiKK+Y1A2F1q3txRBhFjUlYUAOI/BsodY/A0nWEYXdLgIJuNOp+ZPx402+x/KMlsQMr9tEn8mCF78TKKGA9XV715aAU9odbcoDW8Dbu4e49vKfS0LRiXQMchyyNPj4RHTBu8nG0qS/m6hhWim9kmbApl7ouFuF3njwLRVKlsjyqCIdq06T7pqlA6JnKWcK1Z/oI1lscrfnVaBeIDnjqGRNfnucE5rl9rw2HtPbqWTvvzD1dUaxNwDiCzzEor5HmCVVXIG4x61+58+xxvpBYaLxvWvBjno3Rcv+wl6TI="}}, {"n": 2, "title": "The Coat Check", "sheets": ["B1", "B2"], "question": "What's the 4-digit hook number?", "hints": ["This one is about talking, not looking. Don't swap sheets.", "Every symbol hangs on three hooks. Match the symbol and the shape of the tag.", "Each symbol and tag shape pair appears exactly once. Read the brass number under each matching hook, in ticket order."], "explain": "The four ticket tags hang on hooks numbered 6, 1, 6, 3.", "spoiler": "NjE2Mw==", "decoys": {}, "sealed": {"salt": "7ZLD5yYlB9HWKHukPxkUJQ==", "iv": "AABRcsRqXMX5lU8s", "ct": "BTIjVb7zRcQq906aYHyU0ksjg0UJ41a8UfCieC82cXIY1SVsuD6hGX9YW/Iu/zY/wBnZHChmce0c/BdLDC42YlEBWxp3m89q9PlewXEv11gzK6W4JZB7GdQSUknoijjvCdgWi6+VJjdAFqzjvA7STXtHeScgOAaJ+xRY2TjTbqAsINQWStrxRn7wkoNDT4VzEzBERhRhs/+MqbI2sQ6FyeM+asokislsSBncBTsQmw/McKlu53SjzcjtP7mAn2l+qEwWTeFDBbR/Wg2tzKKzIwDl+baZg9XoAmUt/x+qIjWWtYmEE11l1eu3MpglCYQZSYfoLvvSNXtuXDPJoX+V6q17VDalUxWKfryhHZBD/5KC29258lRSexFPmjqmg8yPSzZ6kiXOWnMHN6BLt81jWTm4Jkf9pLDyEYhaHSE4zArAgjIDCyF+FIxwIWpqga0ZczUJjuBjDuNs2jwBGN2G1k3C+TQ="}}, {"n": 3, "title": "The Guest List", "sheets": ["C"], "question": "Who wears the raven mask?", "hints": ["Fill in the grid as you go: positions 1 to 4, left to right.", "Start with the drinks. The gin fizz is at position 4, so port and champagne sit together at 1-2 or 2-3.", "Margot drinks absinthe and stands at an end, so she's at position 1. Port is then at 2 and champagne at 3. Now place the masks."], "explain": "Margot (stag, absinthe), Felix (raven, port), Odette (swan, champagne), Lucien (fox, gin fizz). Felix wears the raven.", "spoiler": "RkVMSVg=", "decoys": {"9725e200fd998e542a14aa95c86356871212f5ada29911eb813666af5b1e523f": "Margot wears antlers, not feathers. Look again.", "f375d892543cc2233840502a0303da829a44a2bcb6322b18b0e0a3eee69f87dc": "Odette wears feathers, but which ones? Check the swan clue."}, "sealed": {"salt": "dl+zZeGk2F/o6wN4b33a1w==", "iv": "wWgMizHZRI1TgsgF", "ct": "/0/iKAPuD2L8CNQTuaKo9rXKetdBPgw12xOl5VrsslxXf5PCbr17gVm7JXUsntSkG0hodE50ZxaCYdGylXXuvwsqeb50EOwzN1HKVZIABoGejXD1c7gAzZVcQEfr7OnKqatBOvOXbIav0Q4Mr6rkAnUidxw+FVXJ5VYHqElYWeCnJ/M+MMHWIVGXL+YHi3qouXjOCa2lwy39eqClQ/+yHPUGpabZEHXnFOjcnviXagrnH8lpp+z8LOMfpB9TtkcweDh/UYy18nuRWvRfXpliIxMxh9zPV3a0Y45w2M4UIY9Dya8RcDJBrFmfa06eNNfsVjEZmjXsosqb6RCxlICPFUaj9C5EbImR7/p9IrQ0RxA3tbj5RCSBymE5t5SDJQ4w1ngeaYmB8w4CUvFSi5YIGG7DxIRXdqzfoQxd5XglTo9UxeljkWSbcgyLtRmIvDBPrHGDT5au/Fk3voyXh5DE0PrZ"}}, {"n": 4, "title": "The Dance Card", "sheets": ["D1", "D2"], "question": "Where does Felix send you? (one word)", "hints": ["The Mastermind calls the figures and the Charmer moves the coin. Start on the star.", "Each figure is a straight line, counted in tiles. Toward the orchestra means up the page.", "You'll spell a seven-letter place in the house. The first letter is B."], "explain": "Following the seven figures from the star lands on B, A, L, C, O, N, Y.", "spoiler": "QkFMQ09OWQ==", "decoys": {}, "sealed": {"salt": "IMJTGMLFhwjsfgPot9gCoQ==", "iv": "M2+mvA74Bj+IMcTx", "ct": "CMmWIMQGep091IzCYX3lsLK+1mluJopDtKp86kThSPJjG0Qi/SvTvdR7x4mPEi87zOM+HcKfH1kuBBclWcr0/1egMoKTaiOjh0T08sASt9iAyt73MbvT0jpaDIG/sY4suUTj3/Vm9mSmbB3aSNEDWl3msAfbFXlzILBYJ0lmQiuvjdTIhR7bMqjpX6v1q8SBR4DW4CCo4FD2iW8m64OWnYnUUjWrQM/YPkwmspeKN3Bp83HTkNIBSoQLtxQFZ8/nKrq03UQZFrnkrjRovz8gKFJkscvwo4AXkECEkALcJY73CiPgtHUhthkDHZlRAVvygbm6j3Pu16xklni2AH1Xl1TeYtqX/vt1WZlGYrBL32OXoYsLHfvWbts9mXzGSIkuYWksGcZJBzTwkfKJ1eqhxzedi5dI8MZM4gmmhGFbyE4gsjEWlnuZXgb5dqxU4ghu7prdjmvb0A=="}}, {"n": 5, "title": "The Champagne Tower", "sheets": ["E"], "question": "How much is in the top glass?", "hints": ["Every glass holds the two glasses directly beneath it, added together.", "Use the glass marked 30: the two glasses under it add up to 30. Then use 46 and 100.", "The bottom row is 12, 7, 15, 9, 21. Add your way up."], "explain": "The bottom row is 12, 7, 15, 9, 21. Adding upward gives 19, 22, 24, 30, then 41, 46, 54, then 87, 100, and 187 at the top.", "spoiler": "MTg3", "decoys": {"8e7047290106e521a9be9b7707fa6354b1f6b1480bc89d926b11bd0b0639d6e6": "That's a glass near the top, but not the very top one.", "deed8fcd46c7aa131161efc25eb459666a82ce8549e4f5376ef40a336b63f320": "That's a glass near the top, but not the very top one."}, "sealed": {"salt": "n18htRCyeCmI1zY9UVl4RA==", "iv": "x/sItLpjhfn3RA55", "ct": "4OcsAEoi0XMLS0AzeQjfK/slriWwh4wFAWaPC4/43UavhPARroEO3VTznZ3rfY9x12leaqD7+v/jeev+3QNJbYCZE1a4QxWg1J1yOqFwiSD+toFkvpEC8UgUajCPNTpI9rUVzF1Ae+ohwk/cC2oByOaMWwC7/w2QJ6taBmSF5kvVpPjPupwRnZPGf/euCaPrQFbOr4gt72uLXZrWaAtdExK339LuEdrPWg4wpzZuhZZN8rVjCXmRTZXJu+5TSiJSCrXzWDpHOM3KX4dqfmm/WJps7iq7hm7ItoGQba5IOv2eRZQpbjRT71pghp5GGyd6nQO9n3dPJ511YN6ZDWr5gjQ9+/ZeGQ7kjZ1aBAVTC3692TVCZ0B4bXSMRTuZ3fDMV4cdxhJ40zj48sUIuQK8sXpth+62UkSPlzP3igSx40QFVQNEJUFTsJH+t9Y6P+nVJ+9ZTmkuNR6lyBt4ezKR5eRIs1JEQlnVdEHbVfNDwpF/HOX1qSAZu20ajHg8bMX1KIzyzRYfuj6uCAkw9iM52Lv+1Ok="}}, {"n": 6, "title": "The Fan Signals", "sheets": ["F1", "F2"], "question": "Where is the Contessa sending her accomplice?", "hints": ["The Charmer describes each fan; the Mastermind finds the same fan in the Society's key.", "Two things matter: which way the fan points from its handle, and how open it is. A closed fan is a single stick.", "Eight letters, a room in the house. The first four spell CARD."], "explain": "The eight signals spell C, A, R, D, R, O, O, M: the card room.", "spoiler": "Q0FSRFJPT00=", "decoys": {"c3a2282b7d631db0834dc1b3e46a3f3113f2b56745f38a5e19bbd1e5b134cbdf": "Keep reading. The message is longer than that."}, "sealed": {"salt": "bc1H8IEDJMCO8c2vHxy0Dw==", "iv": "mneVcvSSkkt9XvX8", "ct": "JSsAepD34kRSWc5qiQnWxoPRAgbffeAsJLj/DtTZYAP/YX0vE2P4VTxZjmyTuu/bmWrilhhE1stY0S983+EuugPDAkvZ7nyzUw1trDxYuVMcvdJhQp1kh1f3brVboKL0YU2mHfzGoHGIs1soh9BaixlL5YaxoDiVyXflfhS6zCCRjmtLOVmFmjnwFKq6IWU0wrglXePPjx7rWRzgwmSaSK7JlhPCGSPAc6qtbDDHaB8qkodrZeaK9etsiQR5UC2+zcTaEzzh+dImKtb+rOD7FQ9MGabDswMWERBoz2c4YVXUztdfhgC01Z4DLwbZwQM8n6voDBd3lKl7wRGWlSgdCVqj9p+P+Zb/i7yu4outzqMQfrDix+CVVMgGldfu6pCwb+XQWsKrPan5/JjwgBoAx2unXJkQ5Ed3Yon88Zpmr3ptJiFxa98TBv/w+aL0b9HdxPMAk0ylxVjfUtYHSSEwAoNEfklC7WnDiS3edX8I5FTEnTDhhIwNoPY70LDhi3rEb1tH"}}, {"n": 7, "title": "The Card Table", "sheets": ["G"], "question": "What's the combination for the portrait safe?", "hints": ["Sketch the table and write down what each clue rules out. Every card is a different number from 2 to 9.", "Neighbours always add up to an odd number, so the cards go odd, even, odd, even around the table. The club is double the diamond, so the club is even.", "The club is 8 and the diamond is 4. Now place the heart and the spade. The safe reads hearts, diamonds, clubs, spades."], "explain": "North holds the 8 of clubs, East the 7 of hearts, South the 4 of diamonds and West the 3 of spades. Hearts, diamonds, clubs, spades: 7483.", "spoiler": "NzQ4Mw==", "decoys": {"c8d70b9a1aa39e89d3ca84571ce0d7a800e903d10f141ccfd71d87e80c3ab6b4": "Right cards, but read in seat order. The safe's dials go hearts, diamonds, clubs, spades."}, "sealed": {"salt": "p0lR4DEjFTRsU4nKH3xWlw==", "iv": "Dm8YzxFV6u3dpWtO", "ct": "8ZqZOhjfBfHZpS9UrkldVm1L1yg139BOxnIe7Bs8LYy8Up1kHRhmuYDje1ZNXWUzwrXIwR4uUy1D0xucfOMc7h9jJPWwbeJwhzizTsb9Co1NG5sttJFjkt/xbwXUP/7g2+Dp9YYr77D76oynAi5izEsikN7p5GBIc6zHFK247vuMN4ZCBL1Zbrxhdg8T177jO7ghfR0mqtEAlWxZtELZKeJpSyJZ9yA9Ext8ILyRaqtPuHBof+ppX2LjXYnHNnOXURgRsMzZPh90Ro6vwG4qq9d7V/5vq7e9vMOHjgmbQl6/vbHsFWP5nMBgx/1ySJGd73rPwOTRjc3w7P6TnTP9zccWSV+0par2huiWFjiCEQHKqNfPsK0h0a8TyLUW0QZ8OUtwXFfwgqoZAmLSGQTeA8HJppItR0VSR6fCTG7/LXCgf0gpD97y54UDez3l"}}, {"n": 8, "title": "The Love Letter", "sheets": ["H1", "H2"], "question": "Where is the meeting place? (one word)", "hints": ["One of you has the letter, the other has the key. Don't swap sheets.", "Describe each symbol's shape: which sides it has, any dots, which way an arrow points.", "The last word is the place. It starts with M and ends with S."], "explain": "The letter reads: MY DEAR, MEET ME WHERE EVERY CLOCK LIES, IN THE HALL OF MIRRORS.", "spoiler": "TUlSUk9SUw==", "decoys": {}, "sealed": {"salt": "rXMIKumrw5pyAYzVjKfQig==", "iv": "A6tRHQX8zkehClHU", "ct": "85QjsxWaOYcGeAqZwHOp7V8WBL4lE7mnOfUtqU8cY5J2BWn7BqTd78pnxKeveaW4XvssAbXZLVnrxbNGtJrj2fIUushk3iXQwbmc8Pqc6GHoh2aPoiAyOPiki0PeVypcbIkmqx+MOzJ02on6gCW7MPDVj/ZblQIIilyfIpVHRQmOcxE/zmZt5juLrjO73bSgnc1V4s9q7c1yi0lgb7bS4GluADXCcTTQ5WBTN0xhteCwdLzFXcZ4G+O+SA9fOojOhCj14qPgBLYQq1bcwwtJEKbsvv9iXewNhkqwd/CGwx0jyVFRaj0zLz+e4SFvC9/8jK0YvzGcjm0ePnVTWZYo0nBXr7vtfgan9rrAzWulP6xoRRh7FDsThMDvCWWiyjZA8GhGPjNHWC8o2dRJ7J85M6zGKjcDFjgTT9tS4HUq9tjZrhjTUyJ8Mf9aDbKph12XIF4JkHqapwYaFw8="}}, {"n": 9, "title": "The Hall of Mirrors", "sheets": ["I"], "question": "What's the code for the grandfather clock?", "hints": ["You're looking into a mirror. Everything is flipped, even the order of the clocks.", "Find the plaque that says FIRST. On a real clock, what you see as 9 o'clock in a mirror is really 3 o'clock.", "True hour = 12 minus the hour you see. The first clock's true hour is 3."], "explain": "Read in a mirror, the clocks (first to fourth) really show 3, 8, 1 and 5 o'clock.", "spoiler": "MzgxNQ==", "decoys": {"b57531093eab27881568263dd21c45010861816ba40a8c2fa1e3cf74dd2e2e73": "Right order, but those are the times as the mirror shows them. What do the clocks really say?", "8db74f6d82375457473175b3355e11b2fb582ebdcc0c08a6bc4216eaa753d0a5": "That's what the mirror shows, left to right. Mirrors flip the times and the order.", "331a91bcad155718d051fb667782c6aef617b3c38c73e52e57d4c1641139b3b4": "Those are the true times, but the order is still reflected. Find the FIRST plaque."}, "sealed": {"salt": "D9iGs1XiV0eWEF8IOIMe4A==", "iv": "YQ4JSfCEtEYRPZzC", "ct": "2cG524ZpWZVwRUcmzZCWYpKTD8B4/gsmlravgCoPk6yr0vTlMqDjPqIeAaIk0IEAPfcbV1bbyATJnqFRoKqIS4pAh/PnkxP7GRjCzhrRfoJ+ZVb9PUVVnXHhPMwRTWSeaccroqdMRhpx7otBkNf4gNVVw+6RMqcJezZQ9DOBGKCwQCesVRkZ+dbSJ545fvtEkjp9I2F/3RCnJj2y1JCD3DXWu0ptz/ZCjttbg0mEjA0wGAaPvoSwwHJehcs+yPq0g7U39s5BMUwF6p+Quvpisz98cFwFywFTyL/0lOXEGFfw5T9/ld9PDVp+psJSjNr8O/HP1fpaTSfCG9U4NgVvF0cwYW4yssfaCHXnmz63lDkevmeF45W7a3ZnJolaykcnTRFWWgmZLnFmP2PI5nlR9C+Y00ozpejx+FGd1dirx2S3EtrNa6tAg0e0MyFv3+27pNkHaQoqVialVEPu+hdj5T/nqakoaQ=="}}, {"n": 10, "title": "The Velvet Vault", "sheets": ["J"], "question": "What word opens the vault?", "hints": ["Copy the letters from your token pouch onto the vault door.", "Match each token's symbol to the same symbol on the door, then read the door left to right.", "Nine letters: what the Society calls a couple like you. It starts with L."], "explain": "Placing each token on its symbol spells LOVEBIRDS.", "spoiler": "TE9WRUJJUkRT", "decoys": {}, "sealed": {"salt": "KIx/SZ3lYgGdqBLG1+uJIg==", "iv": "g7M7gVMei43mj6e4", "ct": "p9wnSucqPmhtWsk9bntPnr6hTqUTXjUoGo+5f4qjyyMrte5Ju2zZGrXulV/6+Px+tPm3B2KNkeGpw2NQ03VEIDeRs+xjKTgWsUwYuvz2Vu6CQdca9z2gW1STExbZSlf+NsjYZT8mv358rG68Xh2x3Fy8lUfdxl6aaWFdzZzlhZqNUgiZPrei1HVrGZGkk9EuXDOvWxzitw4XMh+dYQ65wQPbUgQhd+Ko0zB20lvKgESIUDGUWYCPDW48EbSJIF7JxiCOfF0="}}]};
+const app = document.getElementById("app");
+const KEY = "escape:" + GAME.slug;
+
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+let state = load();
+state.solved = state.solved || {};
+state.hints = state.hints || {};
+
+const norm = s => s.toUpperCase().replace(/[^A-Z0-9]/g, "");
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const esc = s => s.replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+async function sha256hex(text) {
+  const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function open(p, answer) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(norm(answer)), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey(
+    {name: "PBKDF2", salt: b64(p.sealed.salt), iterations: GAME.iterations, hash: "SHA-256"},
+    base, {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+  try {
+    const plain = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(p.sealed.iv)}, key, b64(p.sealed.ct));
+    return JSON.parse(new TextDecoder().decode(plain));
+  } catch (e) { return null; }
+}
+
+function header() {
+  return `<header><div class="eyebrow">Answer checker</div><h1>${esc(GAME.title)}</h1><p class="sub">${esc(GAME.subtitle)}</p></header>`;
+}
+
+function tokensHtml() {
+  const got = Object.values(state.solved).filter(r => r.token).map(r => r.token);
+  if (!got.length) return "";
+  return `<div class="tokens">${got.map(t => `<span>${esc(t[0])} ${esc(t[1])}</span>`).join("")}</div>`;
+}
+
+function renderList() {
+  app.innerHTML = header() + `<div class="card"><ol class="list">${GAME.puzzles.map(p => `
+    <li><a href="?p=${p.n}"><span>${p.n}. ${esc(p.title)}</span><span>${state.solved[p.n] ? "Solved" : "Sheet " + p.sheets.join(" + ")}</span></a></li>`).join("")}
+    </ol>${tokensHtml()}</div><footer>Your progress stays on this phone only.</footer>`;
+}
+
+function revealHtml(p, r) {
+  const next = r.next.length
+    ? `<p class="next">Now open ${r.next.map(s => "Sheet " + s).join(" and ")}.</p>`
+    : "";
+  const nextPuzzle = GAME.puzzles.find(q => q.n === p.n + 1);
+  return `<div class="reveal">
+      <p>${esc(r.story)}</p>
+      ${r.token ? `<p>You earned a token: <span class="token">${esc(r.token[0])} = ${esc(r.token[1])}</span>. Write it in your token pouch.</p>` : ""}
+      <div class="cover"><b>Stay in character.</b> ${esc(r.cover)}</div>
+      ${next}
+      ${nextPuzzle ? `<button class="primary" onclick="location.search='?p=${nextPuzzle.n}'">Go to puzzle ${nextPuzzle.n}</button>` : ""}
+    </div>`;
+}
+
+function renderPuzzle(p) {
+  const solved = state.solved[p.n];
+  const shown = state.hints[p.n] || 0;
+  app.innerHTML = header() + `<div class="card">
+    <div class="sheets">Puzzle ${p.n} of ${GAME.puzzles.length} · Sheet ${p.sheets.join(" + ")}</div>
+    <h2>${esc(p.title)}</h2>
+    ${solved ? `<p class="msg good">Solved: ${esc(atob(p.spoiler))}</p>` + revealHtml(p, solved) : `
+      <form id="f"><label for="a">${esc(p.question)}</label>
+        <input id="a" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button class="primary" type="submit">Check answer</button></form>
+      <div id="msg" class="msg"></div>`}
+  </div>
+  ${solved ? "" : `<div class="card"><b>Need a hint?</b>
+    ${p.hints.slice(0, shown).map((h, i) => `<div class="hint"><b>${i + 1}.</b> ${esc(h)}</div>`).join("")}
+    <div class="row">
+      ${shown < p.hints.length ? `<button onclick="moreHint(${p.n})">Show hint ${shown + 1}</button>` : ""}
+      <button class="link" id="giveup" onclick="giveUp(${p.n})">Show the answer</button>
+    </div></div>`}
+  <div class="row" style="justify-content:center"><button class="link" onclick="location.search=''">All puzzles</button></div>`;
+  const f = document.getElementById("f");
+  if (f) f.addEventListener("submit", e => { e.preventDefault(); check(p, document.getElementById("a").value); });
+}
+
+async function check(p, answer) {
+  const msg = document.getElementById("msg");
+  if (!norm(answer)) return;
+  msg.className = "msg"; msg.textContent = "Checking...";
+  const decoy = p.decoys[await sha256hex(GAME.slug + norm(answer))];
+  if (decoy) { msg.className = "msg bad"; msg.textContent = decoy; return; }
+  const r = await open(p, answer);
+  if (!r) {
+    msg.className = "msg bad"; msg.textContent = "Not quite. Check your working, or take a hint.";
+    const input = document.getElementById("a");
+    input.classList.remove("shake"); void input.offsetWidth; input.classList.add("shake");
+    return;
+  }
+  state.solved[p.n] = r; save(state); renderPuzzle(p);
+}
+
+window.moreHint = n => { state.hints[n] = (state.hints[n] || 0) + 1; save(state); route(); };
+window.giveUp = async n => {
+  const btn = document.getElementById("giveup");
+  if (!btn.dataset.sure) { btn.dataset.sure = 1; btn.textContent = "Tap again to show the answer"; return; }
+  const p = GAME.puzzles.find(q => q.n === n);
+  const r = await open(p, atob(p.spoiler));
+  state.solved[n] = r; save(state); renderPuzzle(p);
+};
+
+function route() {
+  const n = Number(new URLSearchParams(location.search).get("p"));
+  const p = GAME.puzzles.find(q => q.n === n);
+  p ? renderPuzzle(p) : renderList();
+}
+route();
+</script>
+</body>
+</html>
